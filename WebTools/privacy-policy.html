@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Política de Privacidad — ARQ·AR</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #e5e7eb;
+      --accent: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    main {
+      max-width: 780px;
+      margin: 40px auto;
+      padding: 40px 32px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    .kicker {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.25;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 28px 0 10px;
+      letter-spacing: -0.01em;
+    }
+    p, li {
+      font-size: 15px;
+      color: var(--muted);
+    }
+    ul {
+      padding-left: 20px;
+      margin: 8px 0 16px;
+    }
+    li { margin-bottom: 6px; }
+    .highlight {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .note {
+      margin-top: 28px;
+      padding: 16px 18px;
+      background: #f3f4f6;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    @media (max-width: 640px) {
+      main { margin: 16px; padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="kicker">ARQ·AR · Última actualización: diciembre de 2026</p>
+      <h1>Política de Privacidad</h1>
+      <p>Esta política describe cómo la aplicación móvil <strong>ARQ·AR</strong> (identificador de paquete <code>com.tu_estudio.arqar</code>) trata la información y los permisos del dispositivo cuando la utilizás en obra o con clientes.</p>
+    </header>
+
+    <section>
+      <h2>1. Responsable del tratamiento</h2>
+      <p>El responsable de esta aplicación es <span class="highlight">[Nombre de tu Estudio de Arquitectura / Empresa]</span>. Para consultas sobre privacidad o eliminación de datos locales podés escribir a <a href="mailto:privacidad@tu-estudio.com">privacidad@tu-estudio.com</a>.</p>
+    </section>
+
+    <section>
+      <h2>2. Uso de la cámara (procesamiento exclusivamente local)</h2>
+      <p>ARQ·AR solicita el permiso de cámara de Android con dos finalidades operativas:</p>
+      <ul>
+        <li><strong>Realidad aumentada (Ground Plane):</strong> detectar el suelo y superponer los modelos arquitectónicos 3D en escala real 1:1 o maqueta 1:25 mediante Vuforia Engine.</li>
+        <li><strong>Lectura de códigos QR:</strong> decodificar el enlace HTTPS o metadatos de la obra directamente en el teléfono utilizando ZXing.Net en memoria local.</li>
+      </ul>
+      <p>Las imágenes de la cámara <strong>no se graban, no se almacenan en la nube ni se transmiten</strong> a servidores propios o de terceros. Todo el procesamiento visual ocurre en tiempo real dentro del dispositivo.</p>
+    </section>
+
+    <section>
+      <h2>3. Acceso a internet y descarga de modelos .GLB</h2>
+      <p>La aplicación requiere acceso a internet únicamente para descargar los archivos 3D en formato <code>.GLB</code> desde las direcciones HTTPS indicadas en los códigos QR que escaneás o seleccionás desde tu historial.</p>
+      <p>No utilizamos cookies publicitarias, perfiles de comportamiento ni redes de anuncios. Solo recomendamos escanear códigos QR emitidos por fuentes o estudios de confianza.</p>
+    </section>
+
+    <section>
+      <h2>4. Almacenamiento local, caché offline y capturas</h2>
+      <p>Para permitir el uso en terrenos o lotes sin señal móvil, ARQ·AR guarda dentro del almacenamiento privado de la aplicación en tu dispositivo:</p>
+      <ul>
+        <li><strong>Caché de modelos 3D:</strong> carpeta <code>ModelsCache/</code> con copias locales identificadas mediante hash SHA-256 de cada URL descargada.</li>
+        <li><strong>Historial de obras:</strong> archivo <code>projects_index.json</code> con hasta 25 proyectos recientes (nombre, URL, escala y fecha de apertura).</li>
+        <li><strong>Capturas de pantalla:</strong> imágenes PNG guardadas en la carpeta <code>Capturas/</code> únicamente cuando tocás el botón de foto.</li>
+      </ul>
+      <p>Estos archivos permanecen bajo tu control en el dispositivo y podés eliminarlos en cualquier momento borrando los datos de la app o desinstalándola desde los ajustes de Android.</p>
+    </section>
+
+    <section>
+      <h2>5. Compartir y venta de datos</h2>
+      <p>ARQ·AR <strong>no vende, no alquila ni comparte datos personales</strong> con terceros con fines comerciales o de marketing.</p>
+      <p>Nota técnica sobre SDKs incluidos: la app integra <strong>Vuforia Engine</strong> (PTC Inc.) para el seguimiento espacial del terreno, cuyo funcionamiento básico puede requerir validación técnica de licencia o parámetros de compatibilidad del dispositivo según la política de privacidad de PTC (<a href="https://www.ptc.com/en/documents/policies/privacy" target="_blank" rel="noopener noreferrer">ptc.com/en/documents/policies/privacy</a>).</p>
+    </section>
+
+    <section>
+      <h2>6. Privacidad de menores</h2>
+      <p>ARQ·AR es una herramienta profesional dirigida a estudios de arquitectura, desarrolladores y clientes adultos. No está diseñada para menores de 13 años ni recopila intencionalmente información personal de menores.</p>
+    </section>
+
+    <section>
+      <h2>7. Seguridad y cambios en esta política</h2>
+      <p>Las descargas de modelos 3D están restringidas a conexiones cifradas mediante HTTPS. Si en futuras versiones incorporamos nuevas funciones (por ejemplo, cuentas de usuario o sincronización en la nube), actualizaremos esta página e informaremos los cambios en Google Play.</p>
+    </section>
+
+    <div class="note">
+      <strong>Checklist antes de publicar en Google Play Console:</strong> reemplazá <code>[Nombre de tu Estudio de Arquitectura / Empresa]</code>, <code>com.tu_estudio.arqar</code> y <code>privacidad@tu-estudio.com</code> por tus datos reales, subí este archivo a una URL pública HTTPS (por ejemplo, GitHub Pages o tu dominio) y pegá esa URL en <em>Contenido de la app → Política de privacidad</em>.
+    </div>
+
+    <footer>
+      ARQ·AR · Documento HTML autónomo listo para Google Play Console.
+    </footer>
+  </main>
+</body>
+</html>

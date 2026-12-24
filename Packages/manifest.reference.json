@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "com.unity.cloud.gltfast": "6.12.1",
+    "com.ptc.vuforia.engine": "file:../Vuforia/com.ptc.vuforia.engine-11.4.x.tgz",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+  }
+}

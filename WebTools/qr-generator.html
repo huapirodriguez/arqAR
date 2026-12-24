@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARQ·AR — Generador de QR para Obra (Offline)</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #e5e7eb;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    main {
+      max-width: 1080px;
+      margin: 28px auto;
+      padding: 0 20px 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    input[type="text"], input[type="url"], input[type="number"], select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--accent);
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .presets {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .presets button {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .presets button:hover {
+      background: #f3f4f6;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-secondary {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .error-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--error);
+      background: var(--error-bg);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+    }
+    .card-preview {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      background: #fff;
+    }
+    .card-preview canvas {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      image-rendering: pixelated;
+      border: 1px solid #f3f4f6;
+      border-radius: 4px;
+      background: #fff;
+    }
+    .card-title {
+      margin: 14px 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .card-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .payload-box {
+      margin-top: 16px;
+      padding: 10px 12px;
+      background: #f3f4f6;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #1f2937;
+      word-break: break-all;
+      text-align: left;
+    }
+    .copied {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #065f46;
+      min-height: 18px;
+      text-align: center;
+    }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, .form-panel, .actions, .payload-box, .copied { display: none !important; }
+      body { background: #fff; }
+      main { display: block; margin: 0; padding: 0; }
+      .panel { border: none; padding: 0; }
+      .card-preview { border: 2px solid #111827; max-width: 420px; margin: 40px auto; padding: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ARQ·AR · Generador de QR</h1>
+    <span>Herramienta autónoma 100% offline · sin dependencias externas</span>
+  </header>
+
+  <main>
+    <section class="panel form-panel">
+      <h2>Datos de la obra</h2>
+      <p class="sub">Generá un código QR listo para imprimir en el plano o enviar por WhatsApp al cliente.</p>
+
+      <div id="errorBox" class="error-box" role="alert"></div>
+
+      <form id="qrForm">
+        <div class="field">
+          <label for="projectName">Nombre de la obra</label>
+          <input id="projectName" type="text" placeholder="Ej: Casa Nordelta Lote 42" value="Casa Nordelta Lote 42" />
+        </div>
+
+        <div class="field">
+          <label for="modelUrl">URL HTTPS del modelo .GLB</label>
+          <input id="modelUrl" type="url" placeholder="https://tu-servidor.com/modelos/casa.glb" value="https://cdn.arqar.app/modelos/casa-nordelta.glb" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="modelScale">Escala inicial</label>
+            <input id="modelScale" type="number" step="0.01" min="0.01" max="10" value="1" />
+            <div class="presets">
+              <button type="button" data-scale="1">1:1 Real (1.0)</button>
+              <button type="button" data-scale="0.04">1:25 Maqueta (0.04)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="payloadMode">Formato del QR</label>
+            <select id="payloadMode">
+              <option value="json">JSON ARQ·AR (nombre + URL + escala)</option>
+              <option value="direct">URL HTTPS directa al .GLB</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary" type="submit">Generar código QR</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="card-preview">
+        <p class="card-meta" style="margin-bottom:10px;font-weight:600;color:#111827;">ARQ·AR · Visualización en terreno</p>
+        <canvas id="qrCanvas" width="360" height="360"></canvas>
+        <p id="cardTitle" class="card-title">Casa Nordelta Lote 42</p>
+        <p id="cardMeta" class="card-meta">Escala real 1:1 · Escaneá con la app ARQ·AR</p>
+      </div>
+
+      <div id="payloadBox" class="payload-box"></div>
+
+      <div class="actions">
+        <button id="downloadPngBtn" class="btn-secondary" type="button">Descargar PNG</button>
+        <button id="copyWaBtn" class="btn-secondary" type="button">Copiar para WhatsApp</button>
+        <button id="printBtn" class="btn-secondary" type="button" style="grid-column: span 2;">Imprimir tarjeta para plano</button>
+      </div>
+      <div id="feedback" class="copied"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // Codificador ISO/IEC 18004 QR puro (Nivel M, Modo Byte UTF-8, Versiones 1-12)
+      var VERSION_TABLE_M = [
+        [1, 16, 10, 1, 16, 0, 0],
+        [2, 28, 16, 1, 28, 0, 0],
+        [3, 44, 26, 1, 44, 0, 0],
+        [4, 64, 18, 2, 32, 0, 0],
+        [5, 86, 24, 2, 43, 0, 0],
+        [6, 108, 16, 4, 27, 0, 0],
+        [7, 124, 18, 4, 31, 0, 0],
+        [8, 154, 22, 2, 38, 2, 39],
+        [9, 182, 22, 3, 36, 2, 37],
+        [10, 216, 26, 4, 43, 1, 44],
+        [11, 254, 30, 1, 50, 4, 51],
+        [12, 290, 22, 6, 36, 2, 37]
+      ];
+      var ALIGNMENT = {
+        1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+        7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50],
+        11: [6, 30, 54], 12: [6, 32, 58]
+      };
+      var GF_EXP = new Uint8Array(512);
+      var GF_LOG = new Uint8Array(256);
+      var x = 1;
+      for (var i = 0; i < 255; i++) {
+        GF_EXP[i] = x; GF_LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (var i2 = 255; i2 < 512; i2++) GF_EXP[i2] = GF_EXP[i2 - 255];
+
+      function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+      function polyMul(p, q) {
+        var r = new Uint8Array(p.length + q.length - 1);
+        for (var i = 0; i < p.length; i++)
+          for (var j = 0; j < q.length; j++) r[i + j] ^= gfMul(p[i], q[j]);
+        return r;
+      }
+      function rsEncode(data, ecCount) {
+        var g = new Uint8Array([1]);
+        for (var i = 0; i < ecCount; i++) g = polyMul(g, new Uint8Array([1, GF_EXP[i]]));
+        var msg = new Uint8Array(data.length + ecCount);
+        msg.set(data, 0);
+        for (var i2 = 0; i2 < data.length; i2++) {
+          var coef = msg[i2];
+          if (coef !== 0) for (var j = 0; j < g.length; j++) msg[i2 + j] ^= gfMul(g[j], coef);
+        }
+        return msg.slice(data.length);
+      }
+      function utf8Bytes(str) {
+        return new TextEncoder().encode(str);
+      }
+      function formatBits(maskId) {
+        var data = maskId & 7;
+        var rem = data << 10;
+        for (var i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0b10100110111 << (i - 10);
+        return ((data << 10) | rem) ^ 0b101010000010010;
+      }
+      function versionBits(v) {
+        var rem = v << 12;
+        for (var i = 17; i >= 12; i--) if ((rem >> i) & 1) rem ^= 0b1111100100101 << (i - 12);
+        return (v << 12) | rem;
+      }
+      function maskPred(id, r, c) {
+        if (id === 0) return (r + c) % 2 === 0;
+        if (id === 1) return r % 2 === 0;
+        if (id === 2) return c % 3 === 0;
+        if (id === 3) return (r + c) % 3 === 0;
+        if (id === 4) return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        if (id === 5) return ((r * c) % 2) + ((r * c) % 3) === 0;
+        if (id === 6) return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+      }
+      function penalty(m, size) {
+        var s = 0;
+        for (var r = 0; r < size; r++) {
+          var run = 1;
+          for (var c = 1; c < size; c++) {
+            if (m[r][c] === m[r][c - 1]) run++;
+            else { if (run >= 5) s += 3 + (run - 5); run = 1; }
+          }
+          if (run >= 5) s += 3 + (run - 5);
+        }
+        for (var c2 = 0; c2 < size; c2++) {
+          var run2 = 1;
+          for (var r2 = 1; r2 < size; r2++) {
+            if (m[r2][c2] === m[r2 - 1][c2]) run2++;
+            else { if (run2 >= 5) s += 3 + (run2 - 5); run2 = 1; }
+          }
+          if (run2 >= 5) s += 3 + (run2 - 5);
+        }
+        var dark = 0;
+        for (var r3 = 0; r3 < size; r3++)
+          for (var c3 = 0; c3 < size; c3++) {
+            if (m[r3][c3]) dark++;
+            if (r3 < size - 1 && c3 < size - 1) {
+              var v = m[r3][c3];
+              if (v === m[r3][c3 + 1] && v === m[r3 + 1][c3] && v === m[r3 + 1][c3 + 1]) s += 3;
+            }
+          }
+        s += Math.floor(Math.abs((dark * 100) / (size * size) - 50) / 5) * 10;
+        return s;
+      }
+      function encodeQr(text) {
+        var bytes = utf8Bytes(text);
+        var spec = null;
+        for (var i = 0; i < VERSION_TABLE_M.length; i++) {
+          var row = VERSION_TABLE_M[i];
+          var cb = row[0] <= 9 ? 8 : 16;
+          if (4 + cb + bytes.length * 8 <= row[1] * 8) { spec = row; break; }
+        }
+        if (!spec) throw new Error('El contenido supera el límite de 287 bytes para QR.');
+        var version = spec[0], totalData = spec[1], ecPerBlock = spec[2];
+        var g1B = spec[3], g1D = spec[4], g2B = spec[5], g2D = spec[6];
+        var countBits = version <= 9 ? 8 : 16;
+        var bits = [];
+        function push(val, len) { for (var k = len - 1; k >= 0; k--) bits.push((val >> k) & 1); }
+        push(4, 4); push(bytes.length, countBits);
+        for (var bi = 0; bi < bytes.length; bi++) push(bytes[bi], 8);
+        var term = Math.min(4, totalData * 8 - bits.length);
+        for (var ti = 0; ti < term; ti++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+        var cw = new Uint8Array(totalData);
+        var idx = 0;
+        for (var pi = 0; pi < bits.length; pi += 8) {
+          var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[pi + j];
+          cw[idx++] = b;
+        }
+        var toggle = true;
+        while (idx < totalData) { cw[idx++] = toggle ? 0xec : 0x11; toggle = !toggle; }
+
+        var dataBlocks = [], ecBlocks = [], off = 0;
+        for (var a = 0; a < g1B; a++) {
+          var blk = cw.slice(off, off + g1D); off += g1D;
+          dataBlocks.push(blk); ecBlocks.push(rsEncode(blk, ecPerBlock));
+        }
+        for (var a2 = 0; a2 < g2B; a2++) {
+          var blk2 = cw.slice(off, off + g2D); off += g2D;
+          dataBlocks.push(blk2); ecBlocks.push(rsEncode(blk2, ecPerBlock));
+        }
+        var stream = [];
+        var maxD = Math.max(g1D, g2D);
+        for (var si = 0; si < maxD; si++)
+          for (var di = 0; di < dataBlocks.length; di++) if (si < dataBlocks[di].length) stream.push(dataBlocks[di][si]);
+        for (var ei = 0; ei < ecPerBlock; ei++)
+          for (var di2 = 0; di2 < ecBlocks.length; di2++) stream.push(ecBlocks[di2][ei]);
+
+        var size = 17 + version * 4;
+        var base = Array.from({ length: size }, function () { return Array(size).fill(false); });
+        var isFunc = Array.from({ length: size }, function () { return Array(size).fill(false); });
+        function setF(r, c, v) { if (r >= 0 && c >= 0 && r < size && c < size) { base[r][c] = v; isFunc[r][c] = true; } }
+        function finder(top, left) {
+          for (var dr = -1; dr <= 7; dr++)
+            for (var dc = -1; dc <= 7; dc++) {
+              var rr = top + dr, cc = left + dc;
+              if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+              var blk = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+              setF(rr, cc, blk);
+            }
+        }
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+        for (var k = 8; k < size - 8; k++) { setF(6, k, k % 2 === 0); setF(k, 6, k % 2 === 0); }
+        var centers = ALIGNMENT[version] || [];
+        for (var ci = 0; ci < centers.length; ci++)
+          for (var cj = 0; cj < centers.length; cj++) {
+            var r0 = centers[ci], c0 = centers[cj];
+            if ((r0 === 6 && c0 === 6) || (r0 === 6 && c0 === size - 7) || (r0 === size - 7 && c0 === 6)) continue;
+            for (var dr2 = -2; dr2 <= 2; dr2++)
+              for (var dc2 = -2; dc2 <= 2; dc2++)
+                setF(r0 + dr2, c0 + dc2, Math.abs(dr2) === 2 || Math.abs(dc2) === 2 || (dr2 === 0 && dc2 === 0));
+          }
+        setF(size - 8, 8, true);
+        for (var f = 0; f < 9; f++) if (f !== 6) { isFunc[8][f] = true; isFunc[f][8] = true; }
+        for (var f2 = 0; f2 < 8; f2++) { isFunc[8][size - 1 - f2] = true; isFunc[size - 1 - f2][8] = true; }
+        if (version >= 7) {
+          var vb = versionBits(version);
+          for (var vi = 0; vi < 18; vi++) {
+            var bit = ((vb >> vi) & 1) === 1;
+            setF(size - 11 + (vi % 3), Math.floor(vi / 3), bit);
+            setF(Math.floor(vi / 3), size - 11 + (vi % 3), bit);
+          }
+        }
+        var bitIdx = 0, totalBits = stream.length * 8, up = true;
+        for (var col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          for (var step = 0; step < size; step++) {
+            var rr2 = up ? size - 1 - step : step;
+            for (var dc3 = 0; dc3 < 2; dc3++) {
+              var cc2 = col - dc3;
+              if (!isFunc[rr2][cc2]) {
+                var val = false;
+                if (bitIdx < totalBits) { val = ((stream[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1) === 1; bitIdx++; }
+                base[rr2][cc2] = val;
+              }
+            }
+          }
+          up = !up;
+        }
+        var bestScore = Infinity, bestM = base;
+        for (var mask = 0; mask < 8; mask++) {
+          var cand = base.map(function (rw) { return rw.slice(); });
+          for (var mr = 0; mr < size; mr++)
+            for (var mc = 0; mc < size; mc++)
+              if (!isFunc[mr][mc] && maskPred(mask, mr, mc)) cand[mr][mc] = !cand[mr][mc];
+          var fmt = formatBits(mask);
+          for (var fi = 0; fi <= 5; fi++) cand[fi][8] = ((fmt >> fi) & 1) === 1;
+          cand[7][8] = ((fmt >> 6) & 1) === 1;
+          cand[8][8] = ((fmt >> 7) & 1) === 1;
+          cand[8][7] = ((fmt >> 8) & 1) === 1;
+          for (var fi2 = 9; fi2 < 15; fi2++) cand[8][14 - fi2] = ((fmt >> fi2) & 1) === 1;
+          for (var fi3 = 0; fi3 < 8; fi3++) cand[8][size - 1 - fi3] = ((fmt >> fi3) & 1) === 1;
+          for (var fi4 = 8; fi4 < 15; fi4++) cand[size - 15 + fi4][8] = ((fmt >> fi4) & 1) === 1;
+          var sc = penalty(cand, size);
+          if (sc < bestScore) { bestScore = sc; bestM = cand; }
+        }
+        return { size: size, modules: bestM };
+      }
+
+      var form = document.getElementById('qrForm');
+      var nameEl = document.getElementById('projectName');
+      var urlEl = document.getElementById('modelUrl');
+      var scaleEl = document.getElementById('modelScale');
+      var modeEl = document.getElementById('payloadMode');
+      var errorBox = document.getElementById('errorBox');
+      var canvas = document.getElementById('qrCanvas');
+      var payloadBox = document.getElementById('payloadBox');
+      var cardTitle = document.getElementById('cardTitle');
+      var cardMeta = document.getElementById('cardMeta');
+      var feedback = document.getElementById('feedback');
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+      }
+      function clearError() {
+        errorBox.style.display = 'none';
+        errorBox.textContent = '';
+      }
+
+      function render() {
+        clearError();
+        feedback.textContent = '';
+        var name = nameEl.value.trim();
+        var url = urlEl.value.trim();
+        var scale = parseFloat(scaleEl.value);
+        var mode = modeEl.value;
+
+        if (!url || !/^https:\/\//i.test(url)) {
+          showError('Ingresá una URL HTTPS válida apuntando al archivo .GLB.');
+          return;
+        }
+        if (!Number.isFinite(scale) || scale < 0.01 || scale > 10) {
+          showError('La escala debe ser un número entre 0.01 y 10.0.');
+          return;
+        }
+        if (mode === 'json' && !name) {
+          showError('Ingresá un nombre de obra para incluir en el JSON del QR.');
+          return;
+        }
+
+        var payload = mode === 'direct'
+          ? url
+          : JSON.stringify({ name: name, url: url, scale: Math.round(scale * 1000) / 1000 });
+
+        try {
+          var qr = encodeQr(payload);
+          var quiet = 4;
+          var totalModules = qr.size + quiet * 2;
+          var cellSize = Math.max(6, Math.floor(360 / totalModules));
+          var px = totalModules * cellSize;
+          canvas.width = px;
+          canvas.height = px;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, px, px);
+          ctx.fillStyle = '#111827';
+          for (var r = 0; r < qr.size; r++) {
+            for (var c = 0; c < qr.size; c++) {
+              if (qr.modules[r][c]) {
+                ctx.fillRect((c + quiet) * cellSize, (r + quiet) * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+          payloadBox.textContent = payload;
+          cardTitle.textContent = name || 'Obra ARQ·AR';
+          var scaleText = Math.abs(scale - 0.04) < 0.002 ? 'Maqueta 1:25' : (scale === 1 ? 'Escala real 1:1' : 'Escala ' + scale + 'x');
+          cardMeta.textContent = scaleText + ' · Escaneá con la app ARQ·AR';
+        } catch (err) {
+          showError(err.message);
+        }
+      }
+
+      document.querySelectorAll('[data-scale]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          scaleEl.value = btn.getAttribute('data-scale');
+          render();
+        });
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        render();
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', function () {
+        var safeName = (nameEl.value.trim() || 'obra-arqar').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        var exportCanvas = document.createElement('canvas');
+        var pad = 32;
+        exportCanvas.width = canvas.width + pad * 2;
+        exportCanvas.height = canvas.height + pad * 2 + 78;
+        var ctx = exportCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        ctx.drawImage(canvas, pad, pad);
+        ctx.fillStyle = '#111827';
+        ctx.font = '700 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(cardTitle.textContent, exportCanvas.width / 2, canvas.height + pad + 30);
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '400 14px sans-serif';
+        ctx.fillText('ARQ·AR · ' + cardMeta.textContent, exportCanvas.width / 2, canvas.height + pad + 56);
+        var link = document.createElement('a');
+        link.download = 'QR-' + safeName + '.png';
+        link.href = exportCanvas.toDataURL('image/png');
+        link.click();
+        feedback.textContent = 'PNG descargado y listo para imprimir o mandar por WhatsApp.';
+      });
+
+      document.getElementById('copyWaBtn').addEventListener('click', function () {
+        var msg = 'ARQ·AR — Obra: ' + (nameEl.value.trim() || 'Proyecto') +
+          '\nAbrí la app y escaneá el QR adjunto (' + cardMeta.textContent + ').\nModelo .GLB: ' + urlEl.value.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(function () {
+            feedback.textContent = 'Mensaje para WhatsApp copiado al portapapeles.';
+          });
+        } else {
+          feedback.textContent = 'No se pudo acceder al portapapeles en este navegador.';
+        }
+      });
+
+      document.getElementById('printBtn').addEventListener('click', function () {
+        window.print();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

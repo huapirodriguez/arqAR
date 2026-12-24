@@ -1,0 +1,6 @@
+{
+  "name": "ARQ·AR — Estudio Unity 6 & Play Store",
+  "description": "Paquete técnico completo de ARQ·AR para Unity 6 y Vuforia 11.4 con generador de QR offline, simulador de asoleamiento y guía de publicación en Google Play API 36.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
